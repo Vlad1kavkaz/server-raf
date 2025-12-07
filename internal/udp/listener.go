@@ -111,5 +111,13 @@ func (s *Server) Run() error {
 
 		log.Printf("forward %dB sess=%x %s -> %s (seq=%d dev=%x)",
 			n, pkt.SessionID, addr, dst.addr, pkt.Seq, pkt.DeviceID)
+
+		statsTicker := time.NewTicker(1 * time.Minute)
+		defer statsTicker.Stop()
+		go func() {
+			for range statsTicker.C {
+				s.table.logActive()
+			}
+		}()
 	}
 }
